@@ -141,6 +141,13 @@ async function hasOwnerPin() {
   return Boolean(config.ownerPinHash);
 }
 
+// NEW: Check if PIN gate should be shown (true = show gate, false = skip)
+async function shouldSkipPinGate() {
+  const config = await readConfig();
+  // If no PIN hash is set, skip the PIN gate entirely (anonymous mode)
+  return !config.ownerPinHash;
+}
+
 async function unlockOwner(pin) {
   const config = await readConfig();
   if (!config.ownerPinHash) {
@@ -173,6 +180,7 @@ module.exports = {
   getPaymentAccount,
   setPaymentAccount,
   hasOwnerPin,
+  shouldSkipPinGate,
   unlockOwner,
   setOwnerPin,
 };
