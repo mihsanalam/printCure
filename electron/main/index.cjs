@@ -1,4 +1,5 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
+  const sharp = require('sharp');
 const path = require('node:path');
 const { IPC } = require('../shared/constants.cjs');
 const { getLanIp } = require('./lan-ip.cjs');
@@ -12,6 +13,7 @@ const {
   getPricing,
   setPricing,
   hasOwnerPin,
+  shouldSkipPinGate,
   unlockOwner,
   setOwnerPin,
   getPaymentAccount,
@@ -21,6 +23,8 @@ const { createAdminWindow } = require('./windows/admin-window.cjs');
 
 let staticServer = null;
 let adminWindow = null;
+
+let aiEnhanceEnabled = false;
 
 function openAdminWindow(origin) {
   if (adminWindow && !adminWindow.isDestroyed()) {
@@ -89,6 +93,27 @@ app.whenReady().then(async () => {
   ipcMain.handle(IPC.PRICING_GET, () => getPricing());
   ipcMain.handle(IPC.PRICING_SET, async (_event, pricing) => setPricing(pricing));
   ipcMain.handle(IPC.ADMIN_HAS_PIN, () => hasOwnerPin());
+  ipcMain.handle(IPC.ADMIN_SKIP_PIN_GATE, () => shouldSkipPinGate());
+  ipcMain.handle(IPC.SET_AI_ENHANCE, async (_event, enabled) => {
+    aiEnhanceEnabled = enabled;
+    return { success: true };
+  });
+  ipcMain.handle(IPC.ENHANCE_IMAGE, async (_event, imagePath) => {
+    if (!aiEnhanceEnabled) return imagePath;
+    
+    const out = imagePath.replace('.', '_enhanced.');
+    try {
+      await sharp(imagePath)
+        .resize(2480, 3508, { fit: 'inside', withoutEnlargement: true })
+        .normalize()
+        .sharpen()
+        .toFile(out);
+      return out;
+    } catch (err) {
+      console.error('AI enhancement error:', err);
+      return imagePath;
+    }
+  });
   ipcMain.handle(IPC.ADMIN_UNLOCK, async (_event, pin) => unlockOwner(pin));
   ipcMain.handle(IPC.ADMIN_SET_PIN, async (_event, pin) => setOwnerPin(pin));
   ipcMain.on(IPC.ADMIN_OPEN, () => openAdminWindow(session.origin));
