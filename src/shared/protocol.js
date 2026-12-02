@@ -23,6 +23,8 @@ export const MESSAGE = {
   FILE_END: 'file:end',
   FILE_RESULT: 'file:result',
   PRICE_INFO: 'price:info',
+  AI_ENHANCE: 'ai:enhance',
+  ENHANCE_IMAGE: 'ai:enhance-image',
 };
 
 export const DEFAULT_PRICING = {
