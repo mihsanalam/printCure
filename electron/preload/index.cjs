@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('printCure', {
   getPricing: () => ipcRenderer.invoke('pricing:get'),
   setPricing: (pricing) => ipcRenderer.invoke('pricing:set', pricing),
   hasOwnerPin: () => ipcRenderer.invoke('admin:has-pin'),
+  skipPinGate: () => ipcRenderer.invoke('admin:skip-pin-gate'),
   unlockOwner: (pin) => ipcRenderer.invoke('admin:unlock', pin),
   setOwnerPin: (pin) => ipcRenderer.invoke('admin:set-pin', pin),
   openOwnerPanel: () => ipcRenderer.send('admin:open'),
